@@ -16,7 +16,7 @@ export default function Navbar() {
           소개
         </Link>
         <Link
-          href="https://www.notion.so/infoteam-rulrudino/185365ea27df802683e0c7374f964784"
+          href="https://infoteam-rulrudino.notion.site/13c365ea27df80f28cc8e46e3d8ec84e"
           target="_blank"
           rel="noopener"
           className="rounded-[5px] border-2 border-[#FF4500] px-3 py-2 text-sm text-[#FF4500]"
