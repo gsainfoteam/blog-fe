@@ -12,6 +12,13 @@ const notionDataSourceId =
   process.env.NOTION_DATA_SOURCE_ID || "NOTION_DATA_SOURCE_ID";
 const notion = new Client({ auth: notionKey });
 
+export function getPublishedDate(page: PageObjectResponse): string {
+  const property = page.properties["Published Date"];
+  const publishedDate =
+    property?.type === "date" ? property.date?.start : undefined;
+  return publishedDate ?? page.created_time.slice(0, 10);
+}
+
 export async function getNotionData(
   category: Category | null,
   tag: string | null,
@@ -56,7 +63,7 @@ export async function getNotionData(
       ...(response.has_more && response.next_cursor
         ? await getNotionData(category, tag, response.next_cursor)
         : []),
-    ];
+    ].sort((a, b) => getPublishedDate(b).localeCompare(getPublishedDate(a)));
   } catch (err) {
     console.error("Error retrieving data:", err);
     throw new Error("Failed to fetch Notion data.");

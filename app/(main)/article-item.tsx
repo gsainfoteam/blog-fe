@@ -1,4 +1,8 @@
-import { getPermanentFileLink, getUser } from "@/utils/notion";
+import {
+  getPermanentFileLink,
+  getPublishedDate,
+  getUser,
+} from "@/utils/notion";
 import {
   FilesPropertyItemObjectResponse,
   PageObjectResponse,
@@ -55,10 +59,6 @@ const getArticle = async (item: PageObjectResponse) => {
       getUser(user.id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const publishedTime =
-    properties["Published Date"].type === "date"
-      ? properties["Published Date"].date?.start
-      : undefined;
   if (properties["태그"].type !== "multi_select")
     throw new Error("태그 is not a multi_select");
   const tags = properties["태그"].multi_select.map((tag) => tag.name);
@@ -70,7 +70,7 @@ const getArticle = async (item: PageObjectResponse) => {
     imageUrl,
     userNames,
     properties,
-    createdTime: publishedTime ?? item.created_time.slice(0, 10),
+    createdTime: getPublishedDate(item),
     tags,
   };
 };
