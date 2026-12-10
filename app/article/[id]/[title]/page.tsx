@@ -4,6 +4,7 @@ import {
   getNotionPage,
   getPermanentFileLink,
   getProperties,
+  getPublishedDate,
   getUser,
 } from "@/utils/notion";
 import { isFullPage } from "@notionhq/client";
@@ -22,15 +23,19 @@ const getPage = cache(async (id: string) => {
   return notionAPI.getPage(id);
 });
 
-const getArticleTags = cache(async (id: string): Promise<string[]> => {
+const getArticleProperties = cache(async (id: string) => {
   const page = await getNotionPage(id);
   if (!isFullPage(page)) {
     notFound();
   }
   const property = page.properties["태그"];
-  return property?.type === "multi_select"
-    ? property.multi_select.map((tag) => tag.name)
-    : [];
+  return {
+    tags:
+      property?.type === "multi_select"
+        ? property.multi_select.map((tag) => tag.name)
+        : [],
+    publishedDate: getPublishedDate(page),
+  };
 });
 
 type Props = {
@@ -66,11 +71,7 @@ export async function generateMetadata(
       getUser(id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const tags = await getArticleTags(pageId);
-  const publishedDate =
-    page.properties[
-      decodeURIComponent(properties["Published Date"].id)
-    ]?.[0][1][0][1].start_date;
+  const { tags, publishedDate } = await getArticleProperties(pageId);
 
   return {
     title,
@@ -108,11 +109,7 @@ export default async function DetailPage({ params }: Props) {
       getUser(id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const tags = await getArticleTags(pageId);
-  const publishedDate =
-    page.properties[
-      decodeURIComponent(properties["Published Date"].id)
-    ]?.[0][1][0][1].start_date;
+  const { tags, publishedDate } = await getArticleProperties(pageId);
 
   return (
     <div className="mb-32 flex flex-col items-center">
