@@ -1,12 +1,15 @@
 import { getTitle } from "@/app/(main)/article-item";
 import {
   getNotionData,
+  getNotionPage,
   getPermanentFileLink,
   getProperties,
   getUser,
 } from "@/utils/notion";
+import { isFullPage } from "@notionhq/client";
 import { Metadata, ResolvedMetadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { NotionAPI } from "notion-client";
 import { getBlockValue } from "notion-utils";
 import { cache } from "react";
@@ -17,6 +20,17 @@ const notionAPI = new NotionAPI();
 
 const getPage = cache(async (id: string) => {
   return notionAPI.getPage(id);
+});
+
+const getArticleTags = cache(async (id: string): Promise<string[]> => {
+  const page = await getNotionPage(id);
+  if (!isFullPage(page)) {
+    notFound();
+  }
+  const property = page.properties["태그"];
+  return property?.type === "multi_select"
+    ? property.multi_select.map((tag) => tag.name)
+    : [];
 });
 
 type Props = {
@@ -52,10 +66,7 @@ export async function generateMetadata(
       getUser(id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const tags: string[] =
-    page.properties[decodeURIComponent(properties["태그"].id)]?.[0][0].split(
-      ",",
-    ) ?? [];
+  const tags = await getArticleTags(pageId);
   const publishedDate =
     page.properties[
       decodeURIComponent(properties["Published Date"].id)
@@ -97,10 +108,7 @@ export default async function DetailPage({ params }: Props) {
       getUser(id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const tags: string[] =
-    page.properties[decodeURIComponent(properties["태그"].id)]?.[0][0].split(
-      ",",
-    ) ?? [];
+  const tags = await getArticleTags(pageId);
   const publishedDate =
     page.properties[
       decodeURIComponent(properties["Published Date"].id)
