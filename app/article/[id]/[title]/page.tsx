@@ -17,7 +17,7 @@ import { cache } from "react";
 import ArticleTracker from "./article-tracker";
 import NotionWrapper from "./notion-wrapper";
 import ReactionBar from "./reaction-bar";
-import ViewCounter from "./view-counter";
+import ViewTracker from "./view-tracker";
 import ShareButton from "./share-button";
 
 const notionAPI = new NotionAPI();
@@ -123,6 +123,7 @@ export default async function DetailPage({ params }: Props) {
 
   return (
     <div className="mb-32 flex flex-col items-center">
+      <ViewTracker articleId={articleId} />
       <ArticleTracker
         articleId={articleId}
         title={decodedTitle}
@@ -137,7 +138,6 @@ export default async function DetailPage({ params }: Props) {
           <div className="flex flex-col">
             <div>작성: {writtenBy.join(", ")}</div>
             <div>작성일: {publishedDate}</div>
-            <ViewCounter articleId={articleId} />
           </div>
           <div className="flex gap-2">
             {tags.map((tag) => (
