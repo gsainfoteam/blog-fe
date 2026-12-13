@@ -16,6 +16,7 @@ import { getBlockValue } from "notion-utils";
 import { cache } from "react";
 import ArticleTracker from "./article-tracker";
 import NotionWrapper from "./notion-wrapper";
+import ReactionBar from "./reaction-bar";
 import ShareButton from "./share-button";
 
 const notionAPI = new NotionAPI();
@@ -149,6 +150,7 @@ export default async function DetailPage({ params }: Props) {
         </div>
         <NotionWrapper recordMap={recordMap} />
       </div>
+      <ReactionBar articleId={pageId} />
       <ShareButton
         url={`https://blog.gistory.me/article/${pageId}/${title}`}
         articleId={articleId}
