@@ -30,7 +30,7 @@ function getFileUrl(
   return getPermanentFileLink(url, id);
 }
 
-export const getTitle = (item: PageObjectResponse, encode: boolean = false) => {
+export const getTitle = (item: PageObjectResponse) => {
   const title =
     item.properties["Name"].type === "title"
       ? isRichTextItemResponse(item.properties["Name"].title)
@@ -38,10 +38,16 @@ export const getTitle = (item: PageObjectResponse, encode: boolean = false) => {
         : "Unknown title"
       : "Unknown title";
 
-  if (!encode) return title;
-  if (process.env.NODE_ENV === "development") return encodeURI(title);
   return title;
 };
+
+// URL 경로용 슬러그. 괄호 등 호스팅 환경에서 정적 파일 매칭을 깨뜨리는 문자를 제거한다.
+// 페이지는 id로 조회하므로 슬러그는 표시용일 뿐 식별에는 쓰이지 않는다.
+export const getSlug = (item: PageObjectResponse) =>
+  getTitle(item)
+    .replace(/[()[\]{}?#%\\/]/g, "")
+    .replace(/\s+/g, " ")
+    .trim() || "article";
 
 const getArticle = async (item: PageObjectResponse) => {
   const properties = item.properties;
@@ -66,6 +72,7 @@ const getArticle = async (item: PageObjectResponse) => {
   return {
     id: item.id,
     title: getTitle(item),
+    slug: getSlug(item),
     text,
     imageUrl,
     userNames,
@@ -85,6 +92,7 @@ export default async function ArticleItem({
     <ArticleCard
       key={content.id}
       title={content.title}
+      slug={content.slug}
       content={content.text}
       date={content.createdTime}
       writer={content.userNames.join(", ")}

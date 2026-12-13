@@ -1,6 +1,6 @@
 import { getNotionData } from "@/utils/notion";
 import type { MetadataRoute } from "next";
-import { getTitle } from "./(main)/article-item";
+import { getSlug } from "./(main)/article-item";
 
 export const dynamic = "force-static";
 
@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await getNotionData(null, null);
   const result = data.map((page) => ({
     id: page.id,
-    title: getTitle(page, true),
+    slug: getSlug(page),
     lastModified: page.last_edited_time,
   }));
   return [
@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...result.map(
       (page) =>
         ({
-          url: `https://blog.gistory.me/article/${page.id}/${page.title}`,
+          url: `https://blog.gistory.me/article/${page.id}/${encodeURI(page.slug)}`,
           lastModified: page.lastModified,
           changeFrequency: "weekly",
         }) as const,

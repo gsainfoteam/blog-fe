@@ -1,4 +1,4 @@
-import { getTitle } from "@/app/(main)/article-item";
+import { getSlug } from "@/app/(main)/article-item";
 import { getNotionData, getNotionPage } from "@/utils/notion";
 import { isFullPage } from "@notionhq/client";
 import { notFound, redirect } from "next/navigation";
@@ -13,8 +13,7 @@ export default async function Article({
   if (!isFullPage(page)) {
     notFound();
   }
-  const title = getTitle(page);
-  redirect(`/article/${page.id}/${encodeURI(title)}`);
+  redirect(`/article/${page.id}/${encodeURI(getSlug(page))}`);
 }
 
 export async function generateStaticParams() {

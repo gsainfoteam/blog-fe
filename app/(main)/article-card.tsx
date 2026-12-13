@@ -4,6 +4,7 @@ import TrackedLink from "@/components/tracked-link";
 
 type WritingProps = {
   title: string;
+  slug: string;
   content?: string;
   date: string;
   writer: string;
@@ -14,6 +15,7 @@ type WritingProps = {
 
 export default function ArticleCard({
   title,
+  slug,
   content,
   date,
   writer,
@@ -24,7 +26,7 @@ export default function ArticleCard({
   return (
     <TrackedLink
       className="my-1 block h-45 py-6"
-      href={`/article/${pageId}/${title}`}
+      href={`/article/${pageId}/${slug}`}
       event="Article Card Clicked"
       eventProps={{
         article_id: pageId.replace(/-/g, ""),

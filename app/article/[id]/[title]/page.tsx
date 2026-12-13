@@ -1,4 +1,4 @@
-import { getTitle } from "@/app/(main)/article-item";
+import { getSlug, getTitle } from "@/app/(main)/article-item";
 import {
   getNotionData,
   getNotionPage,
@@ -34,6 +34,7 @@ const getArticleProperties = cache(async (id: string) => {
   const property = page.properties["태그"];
   const categoryProperty = page.properties["카테고리"];
   return {
+    title: getTitle(page),
     category:
       categoryProperty?.type === "select"
         ? (categoryProperty.select?.name ?? undefined)
@@ -55,8 +56,7 @@ export async function generateMetadata(
   parent: Promise<ResolvedMetadata>,
 ): Promise<Metadata> {
   const parentMetadata = await parent;
-  const { id: pageId, title: originalTitle } = await params;
-  const title = decodeURIComponent(originalTitle);
+  const { id: pageId } = await params;
   const recordMap = await getPage(pageId);
   const page = getBlockValue(
     Object.values(recordMap.block).find(
@@ -79,7 +79,7 @@ export async function generateMetadata(
       getUser(id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const { tags, publishedDate } = await getArticleProperties(pageId);
+  const { title, tags, publishedDate } = await getArticleProperties(pageId);
 
   return {
     title,
@@ -100,7 +100,7 @@ export async function generateMetadata(
 }
 
 export default async function DetailPage({ params }: Props) {
-  const { id: pageId, title } = await params;
+  const { id: pageId, title: slug } = await params;
   const recordMap = await getPage(pageId);
   const page = getBlockValue(
     Object.values(recordMap.block).find(
@@ -117,9 +117,13 @@ export default async function DetailPage({ params }: Props) {
       getUser(id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const { tags, publishedDate, category } = await getArticleProperties(pageId);
+  const {
+    title: decodedTitle,
+    tags,
+    publishedDate,
+    category,
+  } = await getArticleProperties(pageId);
   const articleId = pageId.replace(/-/g, "");
-  const decodedTitle = decodeURIComponent(title);
 
   return (
     <div className="mb-32 flex flex-col items-center">
@@ -133,7 +137,7 @@ export default async function DetailPage({ params }: Props) {
         publishedDate={publishedDate}
       />
       <div className="w-dvw max-w-(--notion-max-width) px-4 pb-10">
-        <h1 className="mb-5 text-4xl font-bold">{decodeURIComponent(title)}</h1>
+        <h1 className="mb-5 text-4xl font-bold">{decodedTitle}</h1>
         <div className="mb-4 flex flex-col gap-2">
           <div className="flex flex-col">
             <div>작성: {writtenBy.join(", ")}</div>
@@ -154,7 +158,7 @@ export default async function DetailPage({ params }: Props) {
       </div>
       <ReactionBar articleId={pageId} />
       <ShareButton
-        url={`https://blog.gistory.me/article/${pageId}/${title}`}
+        url={`https://blog.gistory.me/article/${pageId}/${slug}`}
         articleId={articleId}
       />
       <div className="mt-4 flex flex-col items-center gap-2">
@@ -177,7 +181,7 @@ export async function generateStaticParams() {
   const data = await getNotionData(null, null);
   const result = data.map((page) => ({
     id: page.id,
-    title: getTitle(page, true),
+    title: getSlug(page),
   }));
   return result;
 }
