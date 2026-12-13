@@ -1,4 +1,4 @@
-import Link from "next/link";
+import TrackedLink from "@/components/tracked-link";
 
 export default function TagButton({
   tag,
@@ -8,11 +8,13 @@ export default function TagButton({
   currentCategory: string;
 }) {
   return (
-    <Link
+    <TrackedLink
+      event="Tag Selected"
+      eventProps={{ tag, category: currentCategory }}
       className="flex h-[33px] items-center rounded-[10px] bg-[#F1F1F1] px-2 py-[14px]"
       href={`/main/${currentCategory}/${tag}`}
     >
       {tag}
-    </Link>
+    </TrackedLink>
   );
 }

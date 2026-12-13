@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrackedLink from "./tracked-link";
 
 export default function Navbar() {
   return (
@@ -15,14 +16,16 @@ export default function Navbar() {
         >
           소개
         </Link>
-        <Link
+        <TrackedLink
+          event="Application Link Clicked"
+          eventProps={{ location: "navbar" }}
           href="https://infoteam-rulrudino.notion.site/13c365ea27df80f28cc8e46e3d8ec84e"
           target="_blank"
           rel="noopener"
           className="rounded-[5px] border-2 border-[#FF4500] px-3 py-2 text-sm text-[#FF4500]"
         >
           지원 바로가기
-        </Link>
+        </TrackedLink>
       </div>
     </div>
   );

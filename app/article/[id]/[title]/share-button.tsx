@@ -1,15 +1,23 @@
 "use client";
 
+import { track } from "@/utils/analytics";
 import { useState } from "react";
 import { FaLink } from "react-icons/fa";
 
-export default function ShareButton({ url }: { url: string }) {
+export default function ShareButton({
+  url,
+  articleId,
+}: {
+  url: string;
+  articleId: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   const handleCopyLink = () => {
     navigator.clipboard
       .writeText(url)
       .then(() => {
+        track("Article Shared", { article_id: articleId, method: "copy_link" });
         setCopied(true);
         setTimeout(() => setCopied(false), 2000); // 2초 후 복사 완료 메시지 숨김
       })

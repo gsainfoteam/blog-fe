@@ -1,6 +1,6 @@
 import Image from "next/image";
 import DefaultImage from "@/assets/default.svg";
-import Link from "next/link";
+import TrackedLink from "@/components/tracked-link";
 
 type WritingProps = {
   title: string;
@@ -22,7 +22,16 @@ export default function ArticleCard({
   tags,
 }: WritingProps) {
   return (
-    <Link className="my-1 block h-45 py-6" href={`/article/${pageId}/${title}`}>
+    <TrackedLink
+      className="my-1 block h-45 py-6"
+      href={`/article/${pageId}/${title}`}
+      event="Article Card Clicked"
+      eventProps={{
+        article_id: pageId.replace(/-/g, ""),
+        article_title: title,
+        tags,
+      }}
+    >
       <div className="flex justify-between gap-9">
         <div className="flex flex-1 flex-col justify-between">
           <strong>{title}</strong>
@@ -51,6 +60,6 @@ export default function ArticleCard({
           />
         </div>
       </div>
-    </Link>
+    </TrackedLink>
   );
 }

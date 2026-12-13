@@ -9,11 +9,12 @@ import {
 } from "@/utils/notion";
 import { isFullPage } from "@notionhq/client";
 import { Metadata, ResolvedMetadata } from "next";
-import Link from "next/link";
+import TrackedLink from "@/components/tracked-link";
 import { notFound } from "next/navigation";
 import { NotionAPI } from "notion-client";
 import { getBlockValue } from "notion-utils";
 import { cache } from "react";
+import ArticleTracker from "./article-tracker";
 import NotionWrapper from "./notion-wrapper";
 import ShareButton from "./share-button";
 
@@ -29,7 +30,12 @@ const getArticleProperties = cache(async (id: string) => {
     notFound();
   }
   const property = page.properties["태그"];
+  const categoryProperty = page.properties["카테고리"];
   return {
+    category:
+      categoryProperty?.type === "select"
+        ? (categoryProperty.select?.name ?? undefined)
+        : undefined,
     tags:
       property?.type === "multi_select"
         ? property.multi_select.map((tag) => tag.name)
@@ -109,10 +115,20 @@ export default async function DetailPage({ params }: Props) {
       getUser(id).then((user) => user.name ?? "Unknown User"),
     ),
   );
-  const { tags, publishedDate } = await getArticleProperties(pageId);
+  const { tags, publishedDate, category } = await getArticleProperties(pageId);
+  const articleId = pageId.replace(/-/g, "");
+  const decodedTitle = decodeURIComponent(title);
 
   return (
     <div className="mb-32 flex flex-col items-center">
+      <ArticleTracker
+        articleId={articleId}
+        title={decodedTitle}
+        category={category}
+        tags={tags}
+        authors={writtenBy}
+        publishedDate={publishedDate}
+      />
       <div className="w-dvw max-w-(--notion-max-width) px-4 pb-10">
         <h1 className="mb-5 text-4xl font-bold">{decodeURIComponent(title)}</h1>
         <div className="mb-4 flex flex-col gap-2">
@@ -133,16 +149,21 @@ export default async function DetailPage({ params }: Props) {
         </div>
         <NotionWrapper recordMap={recordMap} />
       </div>
-      <ShareButton url={`https://blog.gistory.me/article/${pageId}/${title}`} />
+      <ShareButton
+        url={`https://blog.gistory.me/article/${pageId}/${title}`}
+        articleId={articleId}
+      />
       <div className="mt-4 flex flex-col items-center gap-2">
         <h4>인포팀에서 함께 일하고 싶다면?</h4>
 
-        <Link
+        <TrackedLink
           href="/"
+          event="Application Link Clicked"
+          eventProps={{ location: "article", article_id: articleId }}
           className="rounded-[5px] border-2 border-[#FF4500] px-3 py-2 text-sm text-[#FF4500]"
         >
           지원 바로가기
-        </Link>
+        </TrackedLink>
       </div>
     </div>
   );

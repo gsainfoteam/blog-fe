@@ -1,4 +1,4 @@
-import Link from "next/link";
+import TrackedLink from "@/components/tracked-link";
 
 type Category = {
   content: string;
@@ -14,7 +14,12 @@ export default function CategoryButton({
   category,
 }: CategoryButtonProps) {
   return (
-    <Link href={`/${category.url}`} className="mr-[15px]">
+    <TrackedLink
+      href={`/${category.url}`}
+      className="mr-[15px]"
+      event="Category Selected"
+      eventProps={{ category: category.url }}
+    >
       <button
         className={`h-[43px] w-[61px] cursor-pointer rounded-[24px] p-3 text-sm ${
           selected ? "bg-[#FF4500] text-white" : "bg-[#E8E8E8] text-gray-600"
@@ -22,6 +27,6 @@ export default function CategoryButton({
       >
         {category.content}
       </button>
-    </Link>
+    </TrackedLink>
   );
 }

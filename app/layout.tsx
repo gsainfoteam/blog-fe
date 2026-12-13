@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AmplitudeTracker from "@/components/amplitude-tracker";
 import Navbar from "@/components/navbar";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
@@ -19,6 +20,7 @@ export default function RootLayout({
   return (
     <html>
       <body className="flex flex-col items-center px-4">
+        <AmplitudeTracker />
         <Navbar />
         <main className="mt-4 max-w-225">{children}</main>
       </body>
