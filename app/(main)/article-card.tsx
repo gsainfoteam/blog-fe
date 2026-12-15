@@ -25,7 +25,7 @@ export default function ArticleCard({
 }: WritingProps) {
   return (
     <TrackedLink
-      className="my-1 block h-45 py-6"
+      className="my-1 block min-h-45 py-6"
       href={`/article/${pageId}/${slug}`}
       event="Article Card Clicked"
       eventProps={{
@@ -41,7 +41,7 @@ export default function ArticleCard({
           <p>
             {date} {writer}
           </p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {tags.map((tag) => (
               <div
                 key={tag}
